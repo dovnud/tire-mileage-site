@@ -9,6 +9,6 @@ const amazon = retailers.find((r) => r.id === 'amazon');
 const plain = retailers.filter((r) => r.id !== 'amazon');
 ---
 <span class="shop-mini" data-shop-row>
-  {amazon && <a class="sbtn sbtn-sm sbtn-amz" href={buildRetailerUrl('amazon', brand, line, key)} target="_blank" rel={LINK_REL} data-shop="amazon">Search on Amazon<span class="sr"> for {name} (opens in a new tab)</span></a>}
-  {plain.map((r) => <a class="shop-text" href={buildRetailerUrl(r.id, brand, line, key)} target="_blank" rel={LINK_REL} data-shop={r.id}>Search at {r.name}<span class="sr"> for {name} (opens in a new tab, plain link)</span></a>)}
+  {amazon && <a class="sbtn sbtn-sm sbtn-amz" href={buildRetailerUrl('amazon', brand, line, key)} target="_blank" rel={LINK_REL} data-shop="amazon" data-item={name}>Search on Amazon<span class="sr"> for {name} (opens in a new tab)</span></a>}
+  {plain.map((r) => <a class="shop-text" href={buildRetailerUrl(r.id, brand, line, key)} target="_blank" rel={LINK_REL} data-shop={r.id} data-item={name}>Search at {r.name}<span class="sr"> for {name} (opens in a new tab, plain link)</span></a>)}
 </span>

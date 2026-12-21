@@ -10,7 +10,7 @@ const q = retailerQuery(brand, line, key);
   <h2 id="buy-h">Where to buy / check current price</h2>
   <p class="meta" style="margin:0 0 4px">Search results for “{q}”.</p>
   <ul>
-    {enabledRetailers().map((r) => <li><a class="rl" href={buildRetailerUrl(r.id, brand, line, key)} target="_blank" rel={LINK_REL}>{r.name}<span>Search ↗</span></a></li>)}
+    {enabledRetailers().map((r) => <li><a class="rl" href={buildRetailerUrl(r.id, brand, line, key)} target="_blank" rel={LINK_REL} data-shop={r.id} data-item={`${brand} ${line}`}>{r.name}<span>Search ↗</span></a></li>)}
   </ul>
   {fact?.warranty && (
     <div class="warranty"><b>Maker’s mileage warranty</b>{fact.warranty.text}. <a href={fact.warranty.sourceUrl} target="_blank" rel="noopener">Source: {fact.warranty.sourceLabel}</a>, read {fact.warranty.retrieved}.{fact.warranty.note && <span class="meta"><br />{fact.warranty.note}</span>}</div>
