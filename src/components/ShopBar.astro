@@ -9,10 +9,11 @@ const href = amazon
   ? (sizeLabel ? buildSizeRetailerUrl('amazon', sizeLabel) : buildRetailerUrl('amazon', brand!, line!, `${brandSlug}/${lineSlug}`))
   : '';
 const label = sizeLabel ? `Search ${sizeLabel} tires on Amazon` : 'Search on Amazon';
+const item = sizeLabel ? `${sizeLabel} tires` : `${brand} ${line}`;
 ---
 {href && <div class="shopbar" hidden role="region" aria-label={sizeLabel ? `Shop ${sizeLabel} tires` : 'Shop this tire'}>
   <div class="shopbar-in">
-    <a class="sbtn sbtn-amz" href={href} target="_blank" rel={LINK_REL} data-shop="amazon">{label}<span class="sr"> (opens in a new tab)</span></a>
+    <a class="sbtn sbtn-amz" href={href} target="_blank" rel={LINK_REL} data-shop="amazon" data-item={item}>{label}<span class="sr"> (opens in a new tab)</span></a>
   </div>
   <p class="shopbar-fine">{AMAZON_DISCLOSURE} <a href="/where-to-buy/">How buying works</a></p>
 </div>

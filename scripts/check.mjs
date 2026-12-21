@@ -14,13 +14,18 @@ for (const f of htmls) {
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { const j = JSON.parse(m[1]); if (!j['@context']) err.push(`${rel}: JSON-LD missing @context`); } catch (e) { err.push(`${rel}: invalid JSON-LD ${e.message}`); } }
   if (preview && !/<meta name="robots" content="noindex/.test(h) && !rel.startsWith('404')) err.push(`${rel}: missing noindex meta`);
   for (const m of h.matchAll(/<a [^>]*href="https?:\/\/(?:www\.)?(?:discounttire|amazon)\.com[^"]*"[^>]*>/g)) if (!/rel="sponsored nofollow noopener/.test(m[0])) err.push(`${rel}: retailer link without rel: ${m[0].slice(0, 80)}`);
-  // Affiliate rules: Amazon links carry tag=AMAZON_TAG; no other retailer link carries affiliate params; Amazon disclosure on every page.
-  const AMZ_TAG = process.env.AMAZON_TAG ?? 'tiremileage-20';
+  // Affiliate rules: Amazon links carry tag=tiremileage-20 only; no other retailer link carries affiliate params; Amazon disclosure on every page.
+  const AMZ_TAG = (process.env.AMAZON_TAG !== undefined ? process.env.AMAZON_TAG : 'tiremileage-20').trim() === '' ? '' : 'tiremileage-20';
   for (const m of h.matchAll(/<a [^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
     let u; try { u = new URL(m[1].replace(/&amp;/g, '&')); } catch { continue; }
     const host = u.hostname.replace(/^www\./, '');
-    if (host === 'amazon.com') { if (AMZ_TAG && u.searchParams.get('tag') !== AMZ_TAG) err.push(`${rel}: Amazon link missing tag=${AMZ_TAG}: ${m[1].slice(0, 90)}`); }
-    else if (/^(discounttire\.com|tirerack\.com|simpletire\.com|prioritytire\.com)$/.test(host)) { const bad = [...u.searchParams.keys()].filter((k) => k !== 'q' && k !== 'searchTerm'); if (bad.length) err.push(`${rel}: ${host} link has extra params (${bad.join(',')})`); }
+    if (host === 'amazon.com') {
+      if (AMZ_TAG && u.searchParams.get('tag') !== AMZ_TAG) err.push(`${rel}: Amazon link missing tag=${AMZ_TAG}: ${m[1].slice(0, 90)}`);
+      if (u.searchParams.get('tag') && u.searchParams.get('tag') !== 'tiremileage-20') err.push(`${rel}: Amazon link uses a tag other than tiremileage-20: ${m[1].slice(0, 90)}`);
+      if (!/rel="sponsored nofollow noopener"/.test(m[0])) err.push(`${rel}: Amazon link missing rel="sponsored nofollow noopener": ${m[0].slice(0, 90)}`);
+      if (!/data-shop="amazon"/.test(m[0])) err.push(`${rel}: Amazon link missing data-shop="amazon": ${m[0].slice(0, 90)}`);
+    }
+    else if (/^(discounttire\.com|tirerack\.com|simpletire\.com|prioritytire\.com)$/.test(host)) { const bad = [...u.searchParams.keys()].filter((k) => k !== 'q' && k !== 'searchTerm'); if (bad.length) err.push(`${rel}: ${host} link has extra params (${bad.join(',')})`); if (host === 'discounttire.com' && !/data-shop="discount-tire"/.test(m[0])) err.push(`${rel}: Discount Tire link missing data-shop: ${m[0].slice(0, 90)}`); }
     else if (/(anrdoezrs|jdoqocy|tkqlhce|dpbolvw|kqzyfj|awin1|shareasale|linksynergy|go\.skimresources|click\.linksynergy)\./.test(u.hostname)) err.push(`${rel}: unexpected affiliate network link ${u.hostname}`);
   }
   if (!h.includes('As an Amazon Associate I earn from qualifying purchases.')) err.push(`${rel}: missing Amazon Associates disclosure`);
@@ -56,6 +61,20 @@ for (const f of htmls) {
     if (!rows || shops < rows) err.push(`${rel}: ranked rows ${rows} but only ${shops} Shop buttons`);
     if (!/class="shopbar"/.test(h)) err.push(`${rel}: size page has no sticky Amazon bar`);
     else { const bar = h.slice(h.indexOf('class="shopbar"'), h.indexOf('class="shopbar"') + 1800); if (!/Search [^<]*on Amazon/.test(bar) || !bar.includes('As an Amazon Associate I earn from qualifying purchases.')) err.push(`${rel}: size sticky bar lacks Amazon search or disclosure`); }
+  }
+  if (/^sizes\/[^/]+\/meaning\/index\.html$/.test(rel)) {
+    const sh = h.indexOf('id="shop-size"'), ans = h.indexOf('class="answer"'), chips = h.indexOf('class="chips"');
+    if (sh < 0) err.push(`${rel}: size meaning page has no Shop block`);
+    else {
+      if (ans >= 0 && sh > ans) err.push(`${rel}: size meaning Shop block is below the answer`);
+      if (chips >= 0 && sh > chips) err.push(`${rel}: size meaning Shop block is below the size nav chips`);
+    }
+  }
+  if (/^lookup\/[^/]*mileage-warranty\/index\.html$/.test(rel)) {
+    const cta = h.indexOf('class="shop-cta"'), table = h.indexOf('<table');
+    if (cta < 0) err.push(`${rel}: warranty page has no Shop CTA`);
+    else if (table >= 0 && cta > table) err.push(`${rel}: warranty Shop CTA is below the first table`);
+    if (![...h.matchAll(/href="https:\/\/www\.amazon\.com\/[^"]*"/g)].length) err.push(`${rel}: warranty page has no Amazon link`);
   }
   if (rel === 'index.html') {
     if (!/Find tires for your size/.test(h) || !/click through to Amazon or Discount Tire/.test(h) || !/How it works/.test(h)) err.push(`${rel}: home lacks size flow / how-it-works line`);
@@ -218,6 +237,10 @@ if (!preview) {
     if (/<script[^>]+src="[^"]*(googletagmanager|google-analytics)/.test(h)) err.push(`${rel}: render-blocking/static Google script tag`);
     if (!ga) { if (/googletagmanager|google-analytics|gtag\(/.test(h)) err.push(`${rel}: GA4 code present but GA4_ID is empty`); }
     else if (!h.includes('googletagmanager.com/gtag/js') || !h.includes(ga) || !h.includes('globalPrivacyControl') || !h.includes("'load'")) err.push(`${rel}: GA4_ID set but loader missing/incomplete`); }
+  const shopJs = files.filter((x) => x.endsWith('.js')).map((x) => fs.readFileSync(x, 'utf8')).join('\n') + htmls.map((x) => fs.readFileSync(x, 'utf8')).join('\n');
+  const shopSrc = fs.readFileSync('src/scripts/site.ts', 'utf8');
+  if (!shopJs.includes('affiliate_shop_click')) err.push('built JS lacks affiliate_shop_click tracking');
+  if (!shopSrc.includes("typeof gtag === 'function'") || !shopSrc.includes("gtag('event', 'affiliate_shop_click'")) err.push('site.ts lacks gtag affiliate_shop_click tracking guarded by typeof gtag');
   console.log(`GA4 mode: ${ga ? 'ENABLED (' + ga + ')' : 'off (inert)'}`); }
 // ---- Nov 10 2026 audit guards ----
 { const SELF = /doesn’t sell tires|don’t sell tires|do not sell tires|does not sell tires|sells nothing/gi;

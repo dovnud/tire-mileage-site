@@ -8,8 +8,10 @@
 
 export const AFFILIATE_ENABLED = true; // Amazon Associates only; other retailers have no entry in AFFILIATE below, so they stay plain.
 export const DEFAULT_AMAZON_TAG = 'tiremileage-20';
-// Configurable at build time: AMAZON_TAG=other-20 npm run build:launch. Set AMAZON_TAG= (empty) to turn the tag off.
-export const AMAZON_TAG: string = (typeof process !== 'undefined' && process.env?.AMAZON_TAG !== undefined ? process.env.AMAZON_TAG : DEFAULT_AMAZON_TAG).trim();
+// Amazon links always use this site's tag. Set AMAZON_TAG= (empty) at build time to turn the tag off.
+// Any other AMAZON_TAG value is ignored so a leftover or foreign tag cannot ship.
+const rawAmazonTag = (typeof process !== 'undefined' && process.env?.AMAZON_TAG !== undefined ? process.env.AMAZON_TAG : DEFAULT_AMAZON_TAG).trim();
+export const AMAZON_TAG: string = rawAmazonTag === '' ? '' : DEFAULT_AMAZON_TAG;
 export const AMAZON_DISCLOSURE = 'As an Amazon Associate I earn from qualifying purchases.'; // wording required by Amazon's Associates Program Operating Agreement, section 5
 export const LINK_REL = 'sponsored nofollow noopener'; // correct for plain and affiliate links
 export const CHECKED_ON = '2026-10-25';

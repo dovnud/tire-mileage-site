@@ -33,7 +33,7 @@ const plainRetail = retailers.filter((r) => r.id !== 'amazon').map((r) => ({ id:
   <section class="shop-cta" aria-labelledby="shop-brand-h">
     <h2 id="shop-brand-h">Shop {b.name} tires</h2>
     <p class="shop-sub">Open a line below for that line’s search.</p>
-    <ShopLinks amazonHref={amazon ? buildFreeQueryUrl('amazon', `${b.name} tires`) : undefined} amazonLabel={`Search ${b.name} tires on Amazon`} plain={plainRetail} />
+    <ShopLinks amazonHref={amazon ? buildFreeQueryUrl('amazon', `${b.name} tires`) : undefined} amazonLabel={`Search ${b.name} tires on Amazon`} item={`${b.name} tires`} plain={plainRetail} />
     <p class="shop-fine">{AMAZON_DISCLOSURE} Confirm size, load index, and speed rating before you buy. <a href="/where-to-buy/">How buying works</a> · <a href="/affiliate-disclosure/">Affiliate disclosure</a></p>
   </section>
   <p class="tbl-note">Click a column heading to sort. <a href="/where-to-buy/">How buying works</a></p>

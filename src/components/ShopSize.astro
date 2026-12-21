@@ -5,11 +5,12 @@ import { enabledRetailers, buildSizeRetailerUrl, AMAZON_DISCLOSURE } from '../li
 const { label } = Astro.props as { label: string };
 const retailers = enabledRetailers();
 const amazon = retailers.find((r) => r.id === 'amazon');
+const item = `${label} tires`;
 const plain = retailers.filter((r) => r.id !== 'amazon').map((r) => ({ id: r.id, href: buildSizeRetailerUrl(r.id, label), label: `Search at ${r.name}` }));
 ---
 <section class="shop-cta shop-size" id="shop-size" aria-labelledby="shop-size-h">
   <h2 id="shop-size-h">Shop {label} tires</h2>
   <p class="shop-sub">Pick a line from the ranking for a closer match.</p>
-  <ShopLinks amazonHref={amazon ? buildSizeRetailerUrl('amazon', label) : undefined} amazonLabel={`Search ${label} tires on Amazon`} plain={plain} />
+  <ShopLinks amazonHref={amazon ? buildSizeRetailerUrl('amazon', label) : undefined} amazonLabel={`Search ${label} tires on Amazon`} item={item} plain={plain} />
   <p class="shop-fine">{AMAZON_DISCLOSURE} Confirm the size fits your vehicle before you buy. <a href="/where-to-buy/">How buying works</a> · <a href="/affiliate-disclosure/">Affiliate disclosure</a></p>
 </section>

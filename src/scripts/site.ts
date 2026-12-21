@@ -1,4 +1,5 @@
 // Tiny vanilla-JS helpers: header search, size lookup, sortable tables. No framework, no dependencies.
+declare function gtag(...args: unknown[]): void;
 type Row = [string, string, string, string, string?];
 let index: Row[] | null = null;
 let loading: Promise<Row[]> | null = null;
@@ -99,4 +100,30 @@ function initSortable() {
     });
   });
 }
-initHeaderSearch(); initLookup(); initSortable();
+function retailerFromHref(href: string): string {
+  try {
+    const host = new URL(href, location.href).hostname.replace(/^www\./, '');
+    if (host === 'amazon.com') return 'amazon';
+    if (host === 'discounttire.com') return 'discount-tire';
+    if (host === 'tirerack.com') return 'tire-rack';
+    if (host === 'simpletire.com') return 'simpletire';
+    if (host === 'prioritytire.com') return 'priority-tire';
+  } catch { /* ignore malformed hrefs */ }
+  return '';
+}
+
+function initAffiliateClicks() {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    const retailer = a.getAttribute('data-shop') || retailerFromHref(href);
+    if (!retailer) return;
+    if (!a.hasAttribute('data-shop') && !/amazon\.com|discounttire\.com|tirerack\.com|simpletire\.com|prioritytire\.com/.test(href)) return;
+    const item_name = (a.getAttribute('data-item') || a.textContent || '').replace(/\s+/g, ' ').trim();
+    const page_path = location.pathname;
+    if (typeof gtag === 'function') gtag('event', 'affiliate_shop_click', { retailer, item_name, page_path });
+  }, true);
+}
+
+initHeaderSearch(); initLookup(); initSortable(); initAffiliateClicks();

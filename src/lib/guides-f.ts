@@ -2,7 +2,7 @@ import { A, X, Z, Ln, sizeCostLink, sizeMeaningLink, type Guide } from './guides
 import { HOLIDAY_SLUG, PAGE_DATE, COMPARE_PATH, REPLACE_PATH, REBATE_PATH, AFTER_REBATE_PATH, REBATE_DATE, blackFridayPath, cyberMondayPath } from './paths';
 import { buildFreeQueryUrl, LINK_REL, AMAZON_DISCLOSURE } from './retailers';
 
-const amz = (query: string) => `<div class="shop-btns"><a class="sbtn sbtn-amz" href="${buildFreeQueryUrl('amazon', query)}" target="_blank" rel="${LINK_REL}">Search on Amazon<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a></div>`;
+const amz = (query: string) => `<div class="shop-btns"><a class="sbtn sbtn-amz" href="${buildFreeQueryUrl('amazon', query)}" target="_blank" rel="${LINK_REL}" data-shop="amazon" data-item="${query.replace(/"/g, '&quot;')}">Search on Amazon<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a></div>`;
 
 const card = (title: string, body: string, query: string) => `<div class="card"><h3>${title}</h3>${body}${amz(query)}<p class="meta">The button opens an Amazon search. It is not a product page, a price, a rating, or a stock check.</p></div>`;
 

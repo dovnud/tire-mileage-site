@@ -52,9 +52,9 @@ const preview = ranked.slice(0, 5);
 <Base title={title} description={description} crumbs={crumbs} ld={ld} og={`size/${s.key}`}>
   <p class="eyebrow">Size code</p>
   <h1>What does {label} mean?</h1>
+  <ShopSize label={label} />
   <SizeQueryNav sizeKey={s.key} label={label} current="meaning" />
   <div class="answer">{answer}</div>
-  <ShopSize label={label} />
 
   <h2>The four parts of {label}</h2>
   <p>The Tire Industry Association reads a size as width, aspect ratio, construction and rim diameter. The same reading applied to {label}:</p>
